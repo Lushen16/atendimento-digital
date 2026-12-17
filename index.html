@@ -1,16 +1,42 @@
 <!doctype html>
 <html lang="pt-BR">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Atendimento digital</title>
-<link rel="stylesheet" href="style.css">
-<main>
-  <header>PRÁTICA DE SUPORTE / 01</header>
-  <h1>Atendimento digital</h1>
-  <p>Treine a orientação de clientes em três situações fictícias. Escolha uma resposta para ver a explicação.</p>
-  <section aria-live="polite" id="case"></section>
-  <button id="next" hidden>Próxima situação</button>
-  <footer>Exercício independente. Nenhum dado é enviado ou salvo pelo aplicativo.</footer>
-</main>
-<script src="app.js"></script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Simulador de atendimento bancário: dez situações fictícias para treinar a orientação de clientes, com explicação e revisão dos erros.">
+  <title>Atendimento digital</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>PRÁTICA DE SUPORTE / 01</header>
+    <h1>Atendimento digital</h1>
+    <p>Treine a orientação de clientes em dez situações fictícias de um aplicativo bancário. Escolha uma resposta para ver a explicação.</p>
+    <noscript><p class="notice">Ative o JavaScript para usar o simulador.</p></noscript>
+
+    <div id="game" hidden>
+      <p id="progress" class="progress"></p>
+      <section id="case" aria-labelledby="question">
+        <p id="topic" class="topic"></p>
+        <h2 id="question" tabindex="-1"></h2>
+        <div id="options" class="options" role="group" aria-labelledby="question"></div>
+      </section>
+      <div id="feedback" class="feedback" role="status"></div>
+      <button id="next" class="primary" type="button" hidden>Próxima situação</button>
+    </div>
+
+    <section id="summary" class="summary" aria-labelledby="summary-title" hidden>
+      <h2 id="summary-title" tabindex="-1">Resultado</h2>
+      <p id="summary-score" class="score"></p>
+      <p id="summary-message"></p>
+      <div id="review"></div>
+      <button id="restart" class="primary" type="button">Jogar de novo</button>
+    </section>
+
+    <footer>Exercício independente. Os casos são fictícios e nenhum dado é enviado ou salvo pelo aplicativo.</footer>
+  </main>
+  <script src="cases.js"></script>
+  <script src="quiz.js"></script>
+  <script src="app.js"></script>
+</body>
 </html>
