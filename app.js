@@ -1,63 +1,128 @@
-// JavaScript, app.js, navegador moderno, simulação de atendimento
-const cases = [
-  {
-    question: '“Preciso do comprovante de ontem. Onde eu clico?”',
-    options: ['Listar todos os menus disponíveis no aplicativo.',
-      'Perguntar qual operação fez e orientar uma etapa por vez.'],
-    correct: 1,
-    reason: 'O caminho pode variar conforme a operação. Primeiro entenda o que a pessoa precisa localizar. Depois confirme se ela encontrou o comprovante.'
-  },
-  {
-    question: '“Troquei o tamanho das letras e agora não consigo ler o saldo.”',
-    options: ['Perguntar se prefere instruções por voz ou texto e identificar o aparelho.',
-      'Ler o valor em voz alta no meio da fila.'],
-    correct: 0,
-    reason: 'A preferência da pessoa e o modelo do aparelho ajudam a orientar o ajuste de leitura com privacidade.'
-  },
-  {
-    question: '“A tela parou quando confirmei o pagamento. Devo tentar de novo?”',
-    options: ['Pedir que repita a operação imediatamente.',
-      'Orientar a consulta do status e encaminhar ao suporte oficial se continuar incerto.'],
-    correct: 1,
-    reason: 'Uma tela travada não informa o resultado da operação. Conferir o registro primeiro ajuda a evitar duplicidade.'
-  }
-];
+// Liga as regras (quiz.js) e os casos (cases.js) à página.
+const LETTERS = 'ABCDEFGH';
+const $ = (selector) => document.querySelector(selector);
 
-const panel = document.querySelector('#case');
-const next = document.querySelector('#next');
-let index = 0;
-let score = 0;
+const el = {
+  game: $('#game'),
+  progress: $('#progress'),
+  topic: $('#topic'),
+  question: $('#question'),
+  options: $('#options'),
+  feedback: $('#feedback'),
+  next: $('#next'),
+  summary: $('#summary'),
+  summaryTitle: $('#summary-title'),
+  summaryScore: $('#summary-score'),
+  summaryMessage: $('#summary-message'),
+  review: $('#review'),
+  restart: $('#restart')
+};
 
-function show_case() {
-  next.hidden = true;
-  const title = document.createElement('h2');
-  const item = cases[index];
-  title.textContent = item.question;
-  title.tabIndex = -1;
-  panel.replaceChildren('Situação ' + (index + 1) + ' de ' + cases.length, title);
-  item.options.forEach((option, choice) => {
-    const button = document.createElement('button');
-    button.textContent = option;
-    button.onclick = () => {
-      const correct = choice === item.correct;
-      if (correct) score++;
-      for (const answer of panel.querySelectorAll('button')) answer.disabled = true;
-      button.setAttribute('aria-pressed', 'true');
-      const feedback = document.createElement('p');
-      feedback.textContent = (correct ? 'Boa escolha. ' : 'Revise a resposta. ') + item.reason;
-      panel.append(feedback, 'Acertos: ' + score + ' de ' + (index + 1));
-      next.textContent = index === cases.length - 1 ? 'Recomeçar' : 'Próxima situação';
-      next.hidden = false;
-      next.focus();
-    };
-    panel.append(button);
-  });
-  title.focus();
+let quiz;
+
+function make(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
 }
 
-next.onclick = () => {
-  index = (index + 1) % cases.length;
-  if (!index) score = 0;
-  show_case();
-};
-show_case();
+function updateProgress() {
+  const shown = Math.min(quiz.index + 1, quiz.total);
+  el.progress.textContent = 'Situação ' + shown + ' de ' + quiz.total + ' · Acertos: ' + quiz.score;
+}
+
+function startGame() {
+  quiz = Quiz.createQuiz(CASES);
+  el.summary.hidden = true;
+  el.game.hidden = false;
+  showCase();
+}
+
+function showCase() {
+  const round = quiz.current;
+  el.next.hidden = true;
+  el.feedback.replaceChildren();
+  el.topic.textContent = round.topic;
+  el.question.textContent = round.question;
+  el.options.replaceChildren(...round.options.map((text, choice) => {
+    const button = make('button', 'option');
+    button.type = 'button';
+    button.append(make('span', 'letter', LETTERS[choice]), make('span', 'text', text));
+    button.addEventListener('click', () => choose(choice));
+    return button;
+  }));
+  updateProgress();
+  el.question.focus();
+}
+
+function choose(choice) {
+  if (quiz.answered) return;
+  const result = quiz.answer(choice);
+  el.options.querySelectorAll('button').forEach((button, i) => {
+    button.disabled = true;
+    if (i === result.correctIndex) {
+      button.classList.add('recommended');
+      button.append(make('span', 'tag', 'Recomendada'));
+    }
+    if (i === choice) {
+      button.classList.add('chosen');
+      if (!result.correct) button.classList.add('wrong');
+      button.append(make('span', 'tag', 'Sua escolha'));
+    }
+  });
+
+  const round = quiz.current;
+  const parts = [make('p', 'verdict ' + (result.correct ? 'ok' : 'miss'),
+    result.correct ? 'Boa escolha.' : 'Não é a melhor opção.')];
+  if (!result.correct) parts.push(make('p', null, 'Recomendado: ' + round.options[result.correctIndex]));
+  parts.push(make('p', null, round.reason));
+  el.feedback.replaceChildren(...parts);
+
+  updateProgress();
+  el.next.textContent = quiz.index === quiz.total - 1 ? 'Ver resultado' : 'Próxima situação';
+  el.next.hidden = false;
+  el.next.focus();
+}
+
+function showSummary() {
+  const score = quiz.score;
+  const total = quiz.total;
+  const percent = Math.round((score / total) * 100);
+  el.summaryScore.textContent = score + ' de ' + total + ' (' + percent + '%)';
+  el.summaryMessage.textContent =
+    percent === 100 ? 'Atendimento impecável. Todas as escolhas protegeram o cliente.'
+      : percent >= 70 ? 'Bom resultado. Revise abaixo as situações em que outra resposta era melhor.'
+        : 'Vale revisar. Leia as explicações abaixo e tente de novo: as opções mudam de ordem.';
+
+  const mistakes = quiz.mistakes();
+  if (mistakes.length === 0) {
+    el.review.replaceChildren();
+  } else {
+    const list = make('ol', 'review');
+    for (const m of mistakes) {
+      const item = make('li');
+      item.append(
+        make('p', 'topic', m.topic),
+        make('p', 'review-question', m.question),
+        make('p', 'review-chosen', 'Sua resposta: ' + m.chosen),
+        make('p', 'review-recommended', 'Recomendada: ' + m.recommended),
+        make('p', null, m.reason)
+      );
+      list.append(item);
+    }
+    el.review.replaceChildren(make('h3', null, 'Para revisar'), list);
+  }
+
+  el.game.hidden = true;
+  el.summary.hidden = false;
+  el.summaryTitle.focus();
+}
+
+el.next.addEventListener('click', () => {
+  if (quiz.next()) showCase();
+  else showSummary();
+});
+el.restart.addEventListener('click', startGame);
+
+startGame();

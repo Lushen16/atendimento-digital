@@ -1,0 +1,10 @@
+{
+  "name": "atendimento-digital",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Simulador de atendimento bancário com situações interativas, explicações e revisão dos erros.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -1,27 +1,60 @@
 # Atendimento Digital
 
-Simulador de atendimento ao cliente em HTML, CSS e JavaScript. Em cada situação, você escolhe entre duas respostas, lê a justificativa e acompanha o placar.
+[![Testes](https://github.com/Lushen16/atendimento-digital/actions/workflows/test.yml/badge.svg)](https://github.com/Lushen16/atendimento-digital/actions/workflows/test.yml)
 
-As três situações simulam dúvidas comuns de quem usa um aplicativo bancário.
+Simulador de atendimento ao cliente em HTML, CSS e JavaScript puro, sem dependências. São dez situações fictícias de um aplicativo bancário. Em cada uma você escolhe entre três respostas, vê qual era a recomendada e por quê, e no fim revisa os erros.
 
-- **Comprovantes** — Como descobrir qual operação o cliente quer localizar?
-- **Acessibilidade** — Como orientar uma pessoa que não consegue ler o saldo?
-- **Pagamentos** — O que conferir quando a tela trava durante a confirmação?
+**[Jogar no navegador](https://lushen16.github.io/atendimento-digital/)**
 
-![Primeira situação do simulador](demo.png)
+![Situação respondida, com a escolha errada e a resposta recomendada em destaque](demo.png)
 
-## Como usar
+## Situações
 
-[Baixe o projeto em ZIP](https://github.com/Lushen16/atendimento-digital/archive/refs/heads/main.zip), extraia a pasta e abra `index.html` no navegador. Use o mouse ou as teclas `Tab` e `Enter`. Depois do download, o simulador funciona offline e sem cadastro.
+| Tema | O que treina |
+| --- | --- |
+| Comprovantes | Entender a operação antes de indicar o caminho |
+| Acessibilidade | Ajustar a orientação ao aparelho e à preferência da pessoa |
+| Pagamentos | Evitar pagamento duplicado quando a tela trava |
+| Segurança | Reconhecer o golpe do falso atendente que pede código |
+| Pix | Orientar a contestação sem prometer resultado |
+| Cartão | Bloquear primeiro, sem pedir senha |
+| Cliente insatisfeito | Validar a frustração e mostrar o próximo passo |
+| Primeiro acesso | Guiar no ritmo da pessoa |
+| Investimentos | Alertar sobre retorno garantido sem opinar |
+| Encerramento | Confirmar a solução antes de encerrar |
 
 ## Como funciona
 
-O arquivo `app.js` separa o conteúdo dos casos da função que desenha cada etapa. Depois da primeira resposta, as opções ficam bloqueadas para impedir pontuação duplicada. O placar existe apenas na memória da página.
+- **Partidas diferentes:** a ordem das situações e das opções é embaralhada a cada partida, então não dá para decorar a posição da resposta.
+- **Feedback que ensina:** ao errar, o simulador destaca a resposta recomendada e explica o motivo.
+- **Tela final:** mostra o placar e a lista das situações erradas, com a sua resposta, a recomendada e a explicação.
+- **Acessível pelo teclado e por leitor de tela:** o foco vai para a pergunta e depois para o botão seguinte, e a explicação é anunciada numa região `role="status"`.
 
-## Teste manual
+## Estrutura
 
-1. Escolha a segunda opção, a primeira e a segunda, nessa ordem. Confira o placar de 3 em 3.
-2. Clique em Recomeçar e selecione a primeira opção. O placar deve mostrar 0 de 1.
-3. Confira se a explicação aparece antes de avançar e se o teclado alcança o botão seguinte.
+| Arquivo | Papel |
+| --- | --- |
+| `cases.js` | Conteúdo das situações. Para criar um caso novo, basta adicionar um bloco aqui. |
+| `quiz.js` | Regras da partida (embaralhar, responder, placar, erros), sem depender da página |
+| `app.js` | Liga as regras à página |
+| `test/quiz.test.js` | Testes automáticos das regras e do conteúdo |
+
+Cada caso tem `topic`, `question`, `answer` (a resposta recomendada), `distractors` (duas ou mais alternativas piores) e `reason`. Os testes recusam casos incompletos ou com opções repetidas. Também falham se a resposta certa for a opção mais longa na maioria dos casos, porque aí daria para acertar só pelo tamanho.
+
+## Rodar e testar
+
+Abra `index.html` no navegador. Funciona offline e sem cadastro.
+
+Os testes usam o executor nativo do Node 18 ou mais novo, sem instalar nada:
+
+```sh
+npm test
+```
+
+O GitHub Actions roda os mesmos testes a cada push e pull request.
 
 Os casos são fictícios e não representam procedimentos oficiais de nenhuma instituição.
+
+## Licença
+
+[MIT](LICENSE)
